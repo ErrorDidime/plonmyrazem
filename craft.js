@@ -93,9 +93,8 @@ function parseCraftSheetCsv(text) {
 
     // Czyta datę zarówno z drugiej kolumny (Stan na | 22.12.2026), jak i z jednej (Stan na 22.12.2026)
     if (c0.startsWith("stan na")) {
-      const fromColB = cells[1];
       const fromColA = cells[0].replace(/^stan na\s*:?\s*/i, "").trim();
-      const parsedDate = fromColB || fromColA;
+      const parsedDate = fromColA || cells[1];
       if (parsedDate) statusDate = parsedDate;
       continue;
     }
