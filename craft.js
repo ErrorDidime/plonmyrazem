@@ -53,7 +53,11 @@ function buildAffordabilitySummary(summary) {
     return `<strong>Na co stać za ${pts} pkt:</strong> ${options.join(" lub ")}`;
   }
 
-  const energy = summary.energy !== null && summary.energy !== undefined ? Math.max(0, Number(summary.energy) || 0) : 0;
+  const energy =
+    summary.energy !== null && summary.energy !== undefined
+      ? Math.max(0, Number(summary.energy) || 0)
+      : 0;
+
   const options = ENCHANTING_PRICES
     .map((item) => {
       const byPts = Math.floor(pts / item.cost);
@@ -87,8 +91,12 @@ function parseCraftSheetCsv(text) {
     const c1 = (cells[1] || "").toLowerCase();
     const c2 = (cells[2] || "").toLowerCase();
 
+    // Czyta datę zarówno z drugiej kolumny (Stan na | 22.12.2026), jak i z jednej (Stan na 22.12.2026)
     if (c0.startsWith("stan na")) {
-      if (cells[1]) statusDate = cells[1];
+      const fromColB = cells[1];
+      const fromColA = cells[0].replace(/^stan na\s*:?\s*/i, "").trim();
+      const parsedDate = fromColB || fromColA;
+      if (parsedDate) statusDate = parsedDate;
       continue;
     }
 
@@ -97,7 +105,10 @@ function parseCraftSheetCsv(text) {
       continue;
     }
 
-    if ((c0 === "imie" || c0 === "imię" || c0 === "postać" || c0 === "postac") && (c1 === "poziom" || c2 === "nazwa")) {
+    if (
+      (c0 === "imie" || c0 === "imię" || c0 === "postać" || c0 === "postac") &&
+      (c1 === "poziom" || c2 === "nazwa")
+    ) {
       mode = "items";
       continue;
     }
@@ -111,9 +122,13 @@ function parseCraftSheetCsv(text) {
       const domain = cells[1] || "";
       const ptsNum = Number(String(cells[2] || "0").replace(",", "."));
       const energyRaw = String(cells[3] || "").trim();
-      const energyNum = energyRaw && energyRaw !== "—" && energyRaw !== "-" && Number.isFinite(Number(energyRaw.replace(",", ".")))
-        ? Number(energyRaw.replace(",", "."))
-        : null;
+      const energyNum =
+        energyRaw &&
+        energyRaw !== "—" &&
+        energyRaw !== "-" &&
+        Number.isFinite(Number(energyRaw.replace(",", ".")))
+          ? Number(energyRaw.replace(",", "."))
+          : null;
 
       if (name && domain) {
         crafters.push({
@@ -215,7 +230,9 @@ function renderCatalogCardsHtml(items, subtabPrefix = "") {
     return `<div class="note-card"><p class="detail-empty">Brak pozycji spełniających wybrane filtry.</p></div>`;
   }
 
-  return items.map((item) => `
+  return items
+    .map(
+      (item) => `
     <article class="alchemy-card" data-craft-catalog-idx="${escapeAttr(subtabPrefix ? `${subtabPrefix}-${item._catalogIdx}` : String(item._catalogIdx))}">
       <div>
         <div class="alchemy-card-head">
@@ -227,21 +244,29 @@ function renderCatalogCardsHtml(items, subtabPrefix = "") {
           ${(item.types || []).map((t) => `<span class="note-badge">${escapeHtml(t)}</span>`).join("")}
         </div>
         <div class="alchemy-card-body">
-          ${(item.details || []).map((d) => `
+          ${(item.details || [])
+            .map(
+              (d) => `
             <p>
               <strong>${escapeHtml(d.label)}:</strong>
-              ${d.label === "Składnik specjalny"
-                ? `<span class="alchemy-special-tag">${escapeHtml(d.text)}</span>`
-                : escapeHtml(d.text)}
+              ${
+                d.label === "Składnik specjalny"
+                  ? `<span class="alchemy-special-tag">${escapeHtml(d.text)}</span>`
+                  : escapeHtml(d.text)
+              }
             </p>
-          `).join("")}
+          `
+            )
+            .join("")}
         </div>
       </div>
       <div class="alchemy-card-footer">
         <span class="alchemy-cost-badge">${escapeHtml(item.cost)}</span>
       </div>
     </article>
-  `).join("");
+  `
+    )
+    .join("");
 }
 
 function renderCraftTab() {
@@ -261,62 +286,98 @@ function renderCraftTab() {
       }
     });
 
+    // Kopiujemy grupy i automatycznie dopisujemy nowe postacie z arkusza,
+    // jeśli nie ma ich jeszcze na liście CRAFT_THREADS
+    const threadsWithExtra = CRAFT_THREADS.map((thread) => ({
+      ...thread,
+      characters: [...thread.characters]
+    }));
+
+    (craftState.crafters || []).forEach((crafter) => {
+      const alreadyInThread = threadsWithExtra.some((t) =>
+        t.characters.some((name) => name.toLowerCase() === crafter.name.toLowerCase())
+      );
+      if (alreadyInThread) return;
+
+      const domainLower = String(crafter.domain || "").toLowerCase();
+      const targetThread =
+        threadsWithExtra.find((t) => String(t.domain || "").toLowerCase() === domainLower) ||
+        threadsWithExtra[0];
+
+      if (targetThread) {
+        targetThread.characters.push(crafter.name);
+      }
+    });
+
     container.innerHTML = `
       <div class="craft-groups">
-        ${CRAFT_THREADS.map((thread) => {
-          const cardsHtml = thread.characters.map((charName) => {
-            const charObj = MAIN_CHARACTERS.find((c) => c.name === charName);
-            const color = charObj ? charObj.color : "#a78bfa";
-            const summary = craftState.crafters.find(
-              (c) => c.name.toLowerCase() === charName.toLowerCase()
-            ) || {
-              name: charName,
-              domain: thread.domain,
-              points: 0,
-              energy: thread.domain === "Zaklinanie" ? 0 : null
-            };
+        ${threadsWithExtra
+          .map((thread) => {
+            const cardsHtml = thread.characters
+              .map((charName) => {
+                const charObj = MAIN_CHARACTERS.find(
+                  (c) => c.name.toLowerCase() === charName.toLowerCase()
+                );
+                const color = charObj ? charObj.color : "#a78bfa";
+                const summary = craftState.crafters.find(
+                  (c) => c.name.toLowerCase() === charName.toLowerCase()
+                ) || {
+                  name: charName,
+                  domain: thread.domain,
+                  points: 0,
+                  energy: thread.domain === "Zaklinanie" ? 0 : null
+                };
 
-            const charItems = (craftState.ownedEntries || []).filter(
-              (it) => it.character.toLowerCase() === charName.toLowerCase()
-            );
+                const charItems = (craftState.ownedEntries || []).filter(
+                  (it) => it.character.toLowerCase() === charName.toLowerCase()
+                );
 
-            const groupedByLevel = new Map();
-            charItems.forEach((it) => {
-              const lvl = normalizeLevelName(it.level) || "Inne";
-              if (!groupedByLevel.has(lvl)) groupedByLevel.set(lvl, []);
-              groupedByLevel.get(lvl).push(`${it.name} (${it.qty})`);
-            });
+                const groupedByLevel = new Map();
+                charItems.forEach((it) => {
+                  const lvl = normalizeLevelName(it.level) || "Inne";
+                  if (!groupedByLevel.has(lvl)) groupedByLevel.set(lvl, []);
+                  groupedByLevel.get(lvl).push(`${it.name} (${it.qty})`);
+                });
 
-            const sortedLevels = Array.from(groupedByLevel.entries()).sort(([lvlA], [lvlB]) => {
-              const rA = getLevelSortRank(lvlA, dynamicOrderMap);
-              const rB = getLevelSortRank(lvlB, dynamicOrderMap);
-              if (rA !== rB) return rA - rB;
-              return lvlA.localeCompare(lvlB, "pl");
-            });
+                const sortedLevels = Array.from(groupedByLevel.entries()).sort(([lvlA], [lvlB]) => {
+                  const rA = getLevelSortRank(lvlA, dynamicOrderMap);
+                  const rB = getLevelSortRank(lvlB, dynamicOrderMap);
+                  if (rA !== rB) return rA - rB;
+                  return lvlA.localeCompare(lvlB, "pl");
+                });
 
-            const levelsHtml = sortedLevels.length > 0
-              ? sortedLevels.map(([lvlLabel, list]) => {
-                  const buttonsHtml = list.map((entry) => {
-                    const match = entry.match(/^(.*?)\s*\((\d+)\)$/);
-                    const cleanName = match ? match[1].trim() : entry.trim();
-                    const qtyPart = match ? ` (${match[2]})` : "";
-                    return `<button type="button" class="craft-item-link" data-jump-craft-name="${escapeAttr(cleanName)}" data-jump-craft-domain="${escapeAttr(thread.domain)}">${escapeHtml(cleanName)}</button>${escapeHtml(qtyPart)}`;
-                  }).join(", ");
+                const levelsHtml =
+                  sortedLevels.length > 0
+                    ? sortedLevels
+                        .map(([lvlLabel, list]) => {
+                          const buttonsHtml = list
+                            .map((entry) => {
+                              const match = entry.match(/^(.*?)\s*\((\d+)\)$/);
+                              const cleanName = match ? match[1].trim() : entry.trim();
+                              const qtyPart = match ? ` (${match[2]})` : "";
+                              return `<button type="button" class="craft-item-link" data-jump-craft-name="${escapeAttr(cleanName)}" data-jump-craft-domain="${escapeAttr(thread.domain)}">${escapeHtml(cleanName)}</button>${escapeHtml(qtyPart)}`;
+                            })
+                            .join(", ");
 
-                  return `
+                          return `
                     <div class="craft-level-line">
                       <strong>${escapeHtml(lvlLabel)}:</strong> ${buttonsHtml}
                     </div>
                   `;
-                }).join("")
-              : `<div class="craft-level-line"><span class="detail-empty">Brak wpisanych pozycji.</span></div>`;
+                        })
+                        .join("")
+                    : `<div class="craft-level-line"><span class="detail-empty">Brak wpisanych pozycji.</span></div>`;
 
-            const pointsLabel = summary.domain === "Alchemia" ? "Punkty Składników" : "Punkty Zaklinania";
-            const energyBadge = summary.energy !== null
-              ? `<span class="craft-energy-pill">Magiczna Energia: ${summary.energy}</span>`
-              : "";
+                const pointsLabel =
+                  String(summary.domain || "").toLowerCase() === "alchemia"
+                    ? "Punkty Składników"
+                    : "Punkty Zaklinania";
+                const energyBadge =
+                  summary.energy !== null
+                    ? `<span class="craft-energy-pill">Magiczna Energia: ${summary.energy}</span>`
+                    : "";
 
-            return `
+                return `
               <article class="craft-char-card">
                 <div class="craft-char-top">
                   <div class="char-stat-name">
@@ -338,9 +399,10 @@ function renderCraftTab() {
                 </div>
               </article>
             `;
-          }).join("");
+              })
+              .join("");
 
-          return `
+            return `
             <section class="craft-group-box">
               <div class="craft-group-head">
                 <h3>${escapeHtml(thread.title)}</h3>
@@ -353,7 +415,8 @@ function renderCraftTab() {
               </div>
             </section>
           `;
-        }).join("")}
+          })
+          .join("")}
       </div>
     `;
 
@@ -399,7 +462,8 @@ function renderCraftTab() {
 
         <div class="alchemy-filter-row">
           <span class="alchemy-filter-label">Poziom:</span>
-          ${ALCHEMY_LEVEL_FILTERS.map((lvl) => `
+          ${ALCHEMY_LEVEL_FILTERS.map(
+            (lvl) => `
             <button
               type="button"
               class="tag-pill-btn ${selectedAlchemyLevels.has(lvl) ? "active" : ""}"
@@ -407,12 +471,14 @@ function renderCraftTab() {
             >
               ${escapeHtml(lvl)}
             </button>
-          `).join("")}
+          `
+          ).join("")}
         </div>
 
         <div class="alchemy-filter-row">
           <span class="alchemy-filter-label">Typ:</span>
-          ${ALCHEMY_TYPE_FILTERS.map((tp) => `
+          ${ALCHEMY_TYPE_FILTERS.map(
+            (tp) => `
             <button
               type="button"
               class="tag-pill-btn ${selectedAlchemyTypes.has(tp) ? "active" : ""}"
@@ -420,10 +486,15 @@ function renderCraftTab() {
             >
               ${escapeHtml(tp)}
             </button>
-          `).join("")}
-          ${(selectedAlchemyLevels.size > 0 || selectedAlchemyTypes.size > 0 || alchemySearchQuery.trim() !== "")
-            ? `<button type="button" class="tag-pill-btn" id="clearAlchemyFiltersBtn">Wyczyść filtry</button>`
-            : ""}
+          `
+          ).join("")}
+          ${
+            selectedAlchemyLevels.size > 0 ||
+            selectedAlchemyTypes.size > 0 ||
+            alchemySearchQuery.trim() !== ""
+              ? `<button type="button" class="tag-pill-btn" id="clearAlchemyFiltersBtn">Wyczyść filtry</button>`
+              : ""
+          }
         </div>
       </div>
 
@@ -512,7 +583,8 @@ function renderCraftTab() {
 
       <div class="alchemy-filter-row">
         <span class="alchemy-filter-label">Poziom:</span>
-        ${FORMULA_LEVEL_FILTERS.map((lvl) => `
+        ${FORMULA_LEVEL_FILTERS.map(
+          (lvl) => `
           <button
             type="button"
             class="tag-pill-btn ${selectedFormulaLevels.has(lvl) ? "active" : ""}"
@@ -520,12 +592,14 @@ function renderCraftTab() {
           >
             ${escapeHtml(lvl)}
           </button>
-        `).join("")}
+        `
+        ).join("")}
       </div>
 
       <div class="alchemy-filter-row">
         <span class="alchemy-filter-label">Typ:</span>
-        ${FORMULA_TYPE_FILTERS.map((tp) => `
+        ${FORMULA_TYPE_FILTERS.map(
+          (tp) => `
           <button
             type="button"
             class="tag-pill-btn ${selectedFormulaTypes.has(tp) ? "active" : ""}"
@@ -533,10 +607,15 @@ function renderCraftTab() {
           >
             ${escapeHtml(tp)}
           </button>
-        `).join("")}
-        ${(selectedFormulaLevels.size > 0 || selectedFormulaTypes.size > 0 || formulaSearchQuery.trim() !== "")
-          ? `<button type="button" class="tag-pill-btn" id="clearFormulaFiltersBtn">Wyczyść filtry</button>`
-          : ""}
+        `
+        ).join("")}
+        ${
+          selectedFormulaLevels.size > 0 ||
+          selectedFormulaTypes.size > 0 ||
+          formulaSearchQuery.trim() !== ""
+            ? `<button type="button" class="tag-pill-btn" id="clearFormulaFiltersBtn">Wyczyść filtry</button>`
+            : ""
+        }
       </div>
     </div>
 
