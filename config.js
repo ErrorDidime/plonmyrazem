@@ -21,6 +21,8 @@ const CHARACTER_LORE_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1
 const DOC_NOTES_EDIT_URL = "https://docs.google.com/document/d/1_Wsy04PIMYhinVWU_x0MMPsC8KUZlPlSK2HIoU0mDzQ/edit";
 const DOC_NOTES_TXT_URL = "https://docs.google.com/document/d/1_Wsy04PIMYhinVWU_x0MMPsC8KUZlPlSK2HIoU0mDzQ/export?format=txt";
 
+const LINKS_CSV_URL = "TUTAJ_WKLEJ_OPUBLIKOWANY_LINK_CSV_DO_ZAKLADKI_LINKI";
+
 const HOME_PLAYER_GROUPS = [
   { name: "Izabela", characters: ["Lou", "Emory", "Nora"], color: "#ec4899" },
   { name: "Marianna", characters: ["Eliot", "Lambert", "Quaxo"], color: "#a855f7" },
