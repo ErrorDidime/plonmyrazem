@@ -88,7 +88,7 @@ const CRAFT_THREADS = [
     domain: "Alchemia",
     title: "Alchemicy i ich eliksiry (Molly i Nora)",
     url: "https://spectrofobia.forumpolish.com/t926p25-alchemicy-i-ich-eliksiry#13566",
-    characters: ["Molly", "Nora"]
+    characters: ["Molly", "Nora","Emory"]
   },
   {
     id: "zaklinacze",
