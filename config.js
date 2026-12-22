@@ -21,7 +21,7 @@ const CHARACTER_LORE_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1
 const DOC_NOTES_EDIT_URL = "https://docs.google.com/document/d/1_Wsy04PIMYhinVWU_x0MMPsC8KUZlPlSK2HIoU0mDzQ/edit";
 const DOC_NOTES_TXT_URL = "https://docs.google.com/document/d/1_Wsy04PIMYhinVWU_x0MMPsC8KUZlPlSK2HIoU0mDzQ/export?format=txt";
 
-const LINKS_CSV_URL = "TUTAJ_WKLEJ_OPUBLIKOWANY_LINK_CSV_DO_ZAKLADKI_LINKI";
+const LINKS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSlet5JvE8C_t7HSUydp-eC2o26HHX6DiSHTE9xMd76v7z7yjBKgtvvxPpSNgR8DZArBupy9tMG2DEQ/pub?gid=516901758&single=true&output=csv";
 
 const HOME_PLAYER_GROUPS = [
   { name: "Izabela", characters: ["Lou", "Emory", "Nora"], color: "#ec4899" },
