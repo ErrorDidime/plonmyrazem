@@ -457,10 +457,8 @@ function renderFilters() {
     activeView === "relations" ||
     activeView === "craft" ||
     activeView === "notes" ||
-    activeView === "mindmap"
-    if (activeView === "links" && typeof renderLinksTab === "function") {
-  renderLinksTab();
-}
+    activeView === "mindmap" ||
+    activeView === "links"
   ) {
     return;
   }
@@ -519,6 +517,9 @@ function renderAll() {
   }
   if (activeView === "mindmap") {
     renderMindmapTab();
+  }
+  if (activeView === "links" && typeof renderLinksTab === "function") {
+    renderLinksTab();
   }
 }
 
