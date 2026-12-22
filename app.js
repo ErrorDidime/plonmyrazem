@@ -458,6 +458,9 @@ function renderFilters() {
     activeView === "craft" ||
     activeView === "notes" ||
     activeView === "mindmap"
+    if (activeView === "links" && typeof renderLinksTab === "function") {
+  renderLinksTab();
+}
   ) {
     return;
   }
