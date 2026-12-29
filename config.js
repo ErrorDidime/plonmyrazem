@@ -23,6 +23,10 @@ const DOC_NOTES_TXT_URL = "https://docs.google.com/document/d/1_Wsy04PIMYhinVWU_
 
 const LINKS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSlet5JvE8C_t7HSUydp-eC2o26HHX6DiSHTE9xMd76v7z7yjBKgtvvxPpSNgR8DZArBupy9tMG2DEQ/pub?gid=516901758&single=true&output=csv";
 
+const DOC_HTML_CODES_TXT_URL = "https://docs.google.com/document/d/1Srbd4sxvvezxEXI7nsSk59e0-qMvC5eslbcG6vXFPVQ/export?format=txt";
+
+const DOC_HTML_CODES_EDIT_URL = "https://docs.google.com/document/d/1Srbd4sxvvezxEXI7nsSk59e0-qMvC5eslbcG6vXFPVQ/edit";
+
 const HOME_PLAYER_GROUPS = [
   { name: "Izabela", characters: ["Lou", "Emory", "Nora"], color: "#ec4899" },
   { name: "Marianna", characters: ["Eliot", "Lambert", "Quaxo"], color: "#a855f7" },
