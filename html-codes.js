@@ -18,44 +18,57 @@ function parseHtmlCodesDocText(rawText) {
 
   if (!normalized.trim()) return [];
 
-  // Rozdzielanie po liniach typu: === Nazwa kodu ===  lub  # Nazwa kodu
-  const lines = normalized.split("\n");
-  const sections = [];
-  let current = null;
+  // Najpierw rozdzielamy po separatorach --- (jak w notatkach) lub === ... ===
+  const rawBlocks = normalized
+    .split(/\n\s*-{3,}\s*\n|\n\s*={3,}\s*\n/g)
+    .map((b) => b.trim())
+    .filter(Boolean);
 
-  for (const line of lines) {
-    const eqMatch = line.match(/^\s*={3,}\s*(.+?)\s*={3,}\s*$/);
-    const hashMatch = !eqMatch ? line.match(/^\s*#\s+(.+?)\s*$/) : null;
-    const heading = eqMatch ? eqMatch[1].trim() : hashMatch ? hashMatch[1].trim() : null;
+  const items = [];
 
-    if (heading) {
-      if (current) sections.push(current);
-      current = {
-        id: `html_${sections.length}`,
-        title: heading,
-        bodyLines: []
-      };
-    } else {
-      if (!current) {
-        current = {
-          id: "html_0",
-          title: "Kod HTML",
-          bodyLines: []
-        };
-      }
-      current.bodyLines.push(line);
+  rawBlocks.forEach((block, idx) => {
+    const lines = block.split("\n");
+    let title = "";
+    let bodyStartIdx = 0;
+
+    // Pomijamy puste linie na początku bloku
+    while (bodyStartIdx < lines.length && lines[bodyStartIdx].trim() === "") {
+      bodyStartIdx++;
     }
-  }
 
-  if (current) sections.push(current);
+    if (bodyStartIdx < lines.length) {
+      const firstLine = lines[bodyStartIdx].trim();
+      const eqMatch = firstLine.match(/^={3,}\s*(.+?)\s*={3,}$/);
+      const hashMatch = firstLine.match(/^#\s+(.+)$/);
 
-  return sections
-    .map((sec, idx) => ({
+      if (eqMatch) {
+        title = eqMatch[1].trim();
+        bodyStartIdx++;
+      } else if (hashMatch) {
+        title = hashMatch[1].trim();
+        bodyStartIdx++;
+      } else if (!firstLine.startsWith("<")) {
+        // Pierwsza linijka działa jak tytuł (identycznie jak w notatkach)
+        title = firstLine;
+        bodyStartIdx++;
+      }
+    }
+
+    // Usuwamy puste linie tuż pod tytułem
+    while (bodyStartIdx < lines.length && lines[bodyStartIdx].trim() === "") {
+      bodyStartIdx++;
+    }
+
+    const content = lines.slice(bodyStartIdx).join("\n").trimEnd();
+
+    items.push({
       id: `html_${idx}`,
-      title: sec.title || `Kod ${idx + 1}`,
-      content: sec.bodyLines.join("\n").trim()
-    }))
-    .filter((sec) => sec.content !== "" || sec.title !== "");
+      title: title || `Kod HTML ${idx + 1}`,
+      content
+    });
+  });
+
+  return items;
 }
 
 async function loadHtmlCodesData() {
