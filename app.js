@@ -452,17 +452,17 @@ function renderFilters() {
   container.innerHTML = "";
 
   if (
-  activeView === "home" ||
-  activeView === "characters" ||
-  activeView === "relations" ||
-  activeView === "craft" ||
-  activeView === "notes" ||
-  activeView === "mindmap" ||
-  activeView === "links" ||
-  activeView === "html-codes"
-) {
-  return;
-}
+    activeView === "home" ||
+    activeView === "characters" ||
+    activeView === "relations" ||
+    activeView === "craft" ||
+    activeView === "notes" ||
+    activeView === "mindmap" ||
+    activeView === "links" ||
+    activeView === "html-codes"
+  ) {
+    return;
+  }
 
   const allBtn = document.createElement("button");
   allBtn.className = `filter-btn ${activeFilter === "ALL" ? "active" : ""}`;
@@ -523,8 +523,8 @@ function renderAll() {
     renderLinksTab();
   }
   if (activeView === "html-codes" && typeof renderHtmlCodesTab === "function") {
-  renderHtmlCodesTab();
-}
+    renderHtmlCodesTab();
+  }
 }
 
 async function loadOptionalNotes(url, fallbackData, statusId, label) {
@@ -639,32 +639,34 @@ function bindGlobalEvents() {
       docNotesEditBtn.style.display = "none";
     }
   }
-  const refreshHtmlCodesBtn = document.getElementById("refreshHtmlCodesBtn");
-if (refreshHtmlCodesBtn) {
-  refreshHtmlCodesBtn.onclick = async () => {
-    await loadHtmlCodesData();
-    renderHtmlCodesTab();
-  };
-}
 
-const docHtmlCodesEditBtn = document.getElementById("docHtmlCodesEditBtn");
-if (docHtmlCodesEditBtn) {
-  let editHref =
-    typeof DOC_HTML_CODES_EDIT_URL === "string" ? DOC_HTML_CODES_EDIT_URL : "";
-  if (
-    (!editHref || editHref.includes("TWOJE_ID_DOKUMENTU")) &&
-    typeof DOC_HTML_CODES_TXT_URL === "string" &&
-    DOC_HTML_CODES_TXT_URL
-  ) {
-    const idMatch = DOC_HTML_CODES_TXT_URL.match(/\/document\/d\/([^/]+)/);
-    if (idMatch) {
-      editHref = `https://docs.google.com/document/d/${idMatch[1]}/edit`;
-    }
+  const refreshHtmlCodesBtn = document.getElementById("refreshHtmlCodesBtn");
+  if (refreshHtmlCodesBtn) {
+    refreshHtmlCodesBtn.onclick = async () => {
+      await loadHtmlCodesData();
+      renderHtmlCodesTab();
+    };
   }
-  if (editHref && !editHref.includes("TWOJE_ID_DOKUMENTU")) {
-    docHtmlCodesEditBtn.href = editHref;
-  } else {
-    docHtmlCodesEditBtn.style.display = "none";
+
+  const docHtmlCodesEditBtn = document.getElementById("docHtmlCodesEditBtn");
+  if (docHtmlCodesEditBtn) {
+    let editHref =
+      typeof DOC_HTML_CODES_EDIT_URL === "string" ? DOC_HTML_CODES_EDIT_URL : "";
+    if (
+      (!editHref || editHref.includes("TWOJE_ID_DOKUMENTU")) &&
+      typeof DOC_HTML_CODES_TXT_URL === "string" &&
+      DOC_HTML_CODES_TXT_URL
+    ) {
+      const idMatch = DOC_HTML_CODES_TXT_URL.match(/\/document\/d\/([^/]+)/);
+      if (idMatch) {
+        editHref = `https://docs.google.com/document/d/${idMatch[1]}/edit`;
+      }
+    }
+    if (editHref && !editHref.includes("TWOJE_ID_DOKUMENTU")) {
+      docHtmlCodesEditBtn.href = editHref;
+    } else {
+      docHtmlCodesEditBtn.style.display = "none";
+    }
   }
 }
 
